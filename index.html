@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="LineWatch — Real-time digital picket line coordination and strike-breaking activity tracker for union members." />
+  <meta name="theme-color" content="#0d0d0d" />
+  <title>LineWatch — Digital Picket & Scab Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════ HEADER (F1) -->
+  <header class="app-header" id="top">
+    <div class="header-inner">
+      <div class="logo-group">
+        <span class="logo-fist" aria-hidden="true">✊</span>
+        <span class="logo-text">LINE<span class="logo-accent">WATCH</span></span>
+      </div>
+      <div class="header-badge" id="strike-status-badge" aria-live="polite">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        LINE ACTIVE
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════ TAB NAV (F2) -->
+  <nav class="tab-nav" role="tablist" aria-label="Main Navigation">
+    <button class="tab-btn active"
+            id="tab-report"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-report"
+            onclick="switchTab('report')">
+      📋 Report
+    </button>
+    <button class="tab-btn"
+            id="tab-feed"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-feed"
+            onclick="switchTab('feed')">
+      📡 Live Feed
+    </button>
+    <button class="tab-btn"
+            id="tab-dashboard"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-dashboard"
+            onclick="switchTab('dashboard')">
+      🛡 Dashboard
+    </button>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════ MAIN CONTENT (F3) -->
+  <main class="main-content">
+
+    <!-- ─────────────────── PANEL: REPORT INCIDENT (F4–F8) ─── -->
+    <section class="panel active" id="panel-report" role="tabpanel" aria-labelledby="tab-report">
+      <div class="panel-header">
+        <h1 class="panel-title">REPORT INCIDENT</h1>
+        <p class="panel-sub">Document strike-breaking activity in real-time.</p>
+      </div>
+
+      <form class="report-form" id="report-form" novalidate onsubmit="return false;">
+
+        <!-- F4 — Category -->
+        <div class="form-group">
+          <label class="form-label" for="incident-category">⚠️ INCIDENT TYPE</label>
+          <div class="select-wrapper">
+            <select class="form-select" id="incident-category" required aria-required="true">
+              <option value="" disabled selected>Select Category…</option>
+              <option value="replacement-worker">🚫 Replacement Worker (Scab)</option>
+              <option value="unauthorized-delivery">📦 Unauthorized Delivery</option>
+              <option value="management-labor">👔 Management Doing Labor</option>
+              <option value="safety-violation">⚠️ Safety Violation</option>
+              <option value="intimidation">😤 Picket Line Intimidation</option>
+              <option value="law-enforcement">🚔 Law Enforcement Escalation</option>
+            </select>
+            <span class="select-arrow" aria-hidden="true">▾</span>
+          </div>
+        </div>
+
+        <!-- F5 — Gate -->
+        <div class="form-group">
+          <label class="form-label" for="incident-gate">📍 GATE / LOCATION</label>
+          <div class="select-wrapper">
+            <select class="form-select" id="incident-gate" required aria-required="true">
+              <option value="" disabled selected>Select Gate…</option>
+              <option value="gate-a">Gate A — Main Entrance</option>
+              <option value="gate-b">Gate B — North Side</option>
+              <option value="gate-c">Gate C — Loading Dock</option>
+              <option value="gate-d">Gate D — South Exit</option>
+              <option value="gate-e">Gate E — Rear Access</option>
+              <option value="perimeter">Perimeter / Street</option>
+              <option value="other">Other (specify in notes)</option>
+            </select>
+            <span class="select-arrow" aria-hidden="true">▾</span>
+          </div>
+        </div>
+
+        <!-- F6 — Evidence & Photo -->
+        <div class="form-group">
+          <label class="form-label" for="incident-notes">📝 EVIDENCE LOG</label>
+          <textarea
+            class="form-textarea"
+            id="incident-notes"
+            rows="4"
+            placeholder="License plates, timestamps, vehicle descriptions, names, badge numbers…"
+            aria-label="Evidence notes"
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">📷 ATTACH PHOTO</label>
+          <div class="upload-zone" id="upload-zone"
+               role="button"
+               tabindex="0"
+               aria-label="Tap to attach photo evidence"
+               onclick="document.getElementById('photo-upload').click()"
+               onkeydown="if(event.key==='Enter'||event.key===' ')document.getElementById('photo-upload').click()">
+            <input type="file" id="photo-upload" accept="image/*" capture="environment"
+                   class="visually-hidden" onchange="handlePhotoUpload(event)" aria-hidden="true" />
+            <div class="upload-icon" aria-hidden="true">📷</div>
+            <div class="upload-text">Tap to photograph evidence</div>
+            <div class="upload-hint">JPG, PNG — up to 10MB</div>
+          </div>
+          <div class="upload-preview-wrap hidden" id="upload-preview-wrap">
+            <img id="upload-preview-img" class="upload-preview-img" src="" alt="Evidence photo preview" />
+            <button type="button" class="upload-remove-btn" onclick="removePhoto()" aria-label="Remove photo">✕ Remove</button>
+          </div>
+        </div>
+
+        <!-- F7 — Urgency -->
+        <div class="form-group">
+          <label class="form-label">🔴 URGENCY LEVEL</label>
+          <div class="urgency-group" role="group" aria-label="Urgency Level">
+            <button type="button" class="urgency-btn normal active" id="urgency-btn-normal"
+                    onclick="setUrgency('normal')" aria-pressed="true">NORMAL</button>
+            <button type="button" class="urgency-btn urgent" id="urgency-btn-urgent"
+                    onclick="setUrgency('urgent')" aria-pressed="false">⚡ URGENT</button>
+            <button type="button" class="urgency-btn critical" id="urgency-btn-critical"
+                    onclick="setUrgency('critical')" aria-pressed="false">🚨 CRITICAL</button>
+          </div>
+        </div>
+
+        <!-- F8 — Submit -->
+        <button type="button" class="btn-primary btn-red btn-xl" id="submit-report-btn"
+                onclick="submitReport()">
+          <span aria-hidden="true">📤</span>
+          SUBMIT REPORT
+        </button>
+
+        <div class="toast toast-success hidden" id="report-toast" role="status" aria-live="polite">
+          <span aria-hidden="true">✅</span> Report submitted to the line!
+        </div>
+
+        <div class="toast toast-error hidden" id="report-error-toast" role="alert" aria-live="assertive">
+          <span aria-hidden="true">⚠️</span> Please select a category and gate.
+        </div>
+
+      </form>
+    </section>
+
+    <!-- ─────────────────── PANEL: LIVE FEED (F9–F13) ──────── -->
+    <section class="panel" id="panel-feed" role="tabpanel" aria-labelledby="tab-feed">
+      <div class="panel-header">
+        <h2 class="panel-title">LIVE ACTIVITY FEED</h2>
+        <div class="feed-meta">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span id="incident-count" aria-live="polite">0</span> incidents reported
+        </div>
+      </div>
+
+      <!-- F11 — Filter chips -->
+      <div class="feed-filters" role="group" aria-label="Filter incidents">
+        <button class="filter-chip active" id="filter-all"
+                onclick="filterFeed('all')" aria-pressed="true">ALL</button>
+        <button class="filter-chip" id="filter-active"
+                onclick="filterFeed('active')" aria-pressed="false">ACTIVE</button>
+        <button class="filter-chip" id="filter-urgent"
+                onclick="filterFeed('urgent')" aria-pressed="false">⚡ URGENT</button>
+        <button class="filter-chip" id="filter-critical"
+                onclick="filterFeed('critical')" aria-pressed="false">🚨 CRITICAL</button>
+        <button class="filter-chip" id="filter-verified"
+                onclick="filterFeed('verified')" aria-pressed="false">✓ VERIFIED</button>
+        <button class="filter-chip" id="filter-resolved"
+                onclick="filterFeed('resolved')" aria-pressed="false">✅ RESOLVED</button>
+      </div>
+
+      <!-- F9/F10/F12/F13 — Feed list (rendered by JS) -->
+      <div class="feed-list" id="feed-list" role="list" aria-label="Incident reports">
+        <!-- Injected by renderFeed() -->
+      </div>
+    </section>
+
+    <!-- ─────────────────── PANEL: DASHBOARD (F14–F21) ─────── -->
+    <section class="panel" id="panel-dashboard" role="tabpanel" aria-labelledby="tab-dashboard">
+      <div class="panel-header">
+        <h2 class="panel-title">SOLIDARITY DASHBOARD</h2>
+        <p class="panel-sub">Line strength at a glance.</p>
+      </div>
+
+      <!-- F14 — Strike Clock -->
+      <div class="stat-card strike-clock-card">
+        <div class="stat-icon" aria-hidden="true">⏱</div>
+        <div class="stat-body">
+          <div class="stat-label">LINE HAS HELD FOR</div>
+          <div class="stat-value" id="strike-timer" aria-live="polite" aria-label="Strike duration">00:00:00</div>
+          <div class="stat-sub">Keep it up. Every hour counts.</div>
+        </div>
+      </div>
+
+      <!-- F15 — Mini stats -->
+      <div class="stats-row" aria-label="Incident statistics">
+        <div class="stat-card mini">
+          <div class="stat-label">TOTAL</div>
+          <div class="stat-value" id="dash-total" aria-live="polite">0</div>
+        </div>
+        <div class="stat-card mini">
+          <div class="stat-label">CRITICAL</div>
+          <div class="stat-value critical-color" id="dash-critical" aria-live="polite">0</div>
+        </div>
+        <div class="stat-card mini">
+          <div class="stat-label">RESOLVED</div>
+          <div class="stat-value resolved-color" id="dash-resolved" aria-live="polite">0</div>
+        </div>
+      </div>
+
+      <!-- F16 — Gate pressure map (rendered by JS) -->
+      <div class="section-title">📍 GATE PRESSURE MAP</div>
+      <div class="gate-map" id="gate-map" role="list" aria-label="Gate activity levels">
+        <!-- Injected by renderGateMap() -->
+      </div>
+
+      <!-- F17 — Category breakdown (rendered by JS) -->
+      <div class="section-title">📊 INCIDENT BREAKDOWN</div>
+      <div class="breakdown-list" id="breakdown-list" role="list" aria-label="Incident types breakdown">
+        <!-- Injected by renderBreakdown() -->
+      </div>
+
+      <!-- F18–F21 — Reinforcements -->
+      <div class="section-title">🆘 COVERAGE ALERT</div>
+      <div class="reinforce-card">
+        <p class="reinforce-desc">Flag a gate as understaffed and alert all members to shift coverage now.</p>
+        <div class="select-wrapper">
+          <select class="form-select" id="reinforce-gate" aria-label="Select understaffed gate">
+            <option value="" disabled selected>Select understaffed gate…</option>
+            <option value="gate-a">Gate A — Main Entrance</option>
+            <option value="gate-b">Gate B — North Side</option>
+            <option value="gate-c">Gate C — Loading Dock</option>
+            <option value="gate-d">Gate D — South Exit</option>
+            <option value="gate-e">Gate E — Rear Access</option>
+            <option value="perimeter">Perimeter / Street</option>
+          </select>
+          <span class="select-arrow" aria-hidden="true">▾</span>
+        </div>
+        <button class="btn-primary btn-yellow btn-xl" id="reinforce-btn"
+                onclick="callReinforcements()">
+          <span aria-hidden="true">🚨</span> CALL FOR REINFORCEMENTS
+        </button>
+        <div class="reinforce-alert hidden" id="reinforce-alert" role="alert" aria-live="assertive">
+          <span aria-hidden="true">📣</span>
+          <span><strong>ALERT SENT!</strong> All members: get to <span id="reinforce-gate-name"></span> NOW.</span>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ═══════════════════════════════════════════ FAB (F22) -->
+  <button class="fab hidden" id="fab-btn"
+          onclick="switchTab('report')"
+          aria-label="Report new incident">
+    +
+  </button>
+
+  <script src="app.js"></script>
+</body>
+</html>
