@@ -26,3 +26,15 @@ Pure HTML/CSS/JS — no build step, no framework, no backend.
 2. Touch targets must be ≥ 48px for mobile/gloved use
 3. All colors must come from CSS variables, not hardcoded hex
 4. Keep the red/yellow/dark palette — no pastels, no blues
+
+---
+
+## 🔐 Secrets & Configuration
+Environment variables (.env) are **NOT** stored in Git. They are securely backed up in the **Apple Keychain**.
+
+### To Restore Secrets:
+If the `.env` file is missing, run:
+```bash
+python3 ~/Developer/env-keychain.py pull
+```
+Refer to [~/Developer/SECRETS.md](../SECRETS.md) for full security protocols.
